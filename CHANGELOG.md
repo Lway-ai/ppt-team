@@ -1,4 +1,26 @@
 # Changelog
+## 2026-09-26 — 曲线图强制 MATLAB 风格入库（用户指令，最高优先级）
+
+用户以其 S 参数绘图脚本为准，指定 PPT Team 全流水线一切数据曲线图（生成/重生成）强制该绘图风格，覆盖语料默认。
+
+- **法典** `skills/ppt-conference-style/SKILL.md` §四：原"曲线图: MATLAB 默认色序 1.5pt"行替换为**曲线图强制风格**块——
+  Arial Bold 16pt（xlabel/ylabel/title/legend/刻度全档同规格）、曲线**实线 2pt**、色序固定
+  **蓝 #0000FF → 红 #FF0000 → 绿 #00FF00**（≥4 条序列循环回蓝并加 marker 区分）、**grid on**、
+  坐标轴框线 1.5、图例加粗；统一经 `scripts/matlab_chart_style.m` 落参。
+  语料默认色序（#0072BD…）与"点线=sim"降级为语料事实保留，**生成图禁用**；原理图/框图颜色语义不受影响。
+- **新增** `scripts/matlab_chart_style.m`：唯一落参函数（`st = matlab_chart_style()` 取常量 / `matlab_chart_style(gca)` 应用坐标轴），
+  regen 脚本禁止散装手写字体/线宽/色序。
+- **角色同步**：`agents/ppt-builder.md`（逐元素规范加曲线图强制条）、`agents/ppt-judge.md`（风格符合度加四项硬检查，缺任一项=fail，且删去"点线=sim"旧语义）、
+  `agents/ppt-consolidator.md`（重生成处方必须核对强制风格并指明调 matlab_chart_style）、`agents/ppt-team.md`（编排者图内重生成流程加套强制风格）。
+- **适配器/入口同步**：`adapters/workbuddy/agents/ppt-builder.md`、`adapters/workbuddy/agents/ppt-judge.md`、
+  `trae_custom_agents_ppt_team.md`（builder/judge 两处）、`skills/ppt-team/SKILL.md` 工作流第 5 步（profile 无关，曲线图一律强制风格）。
+- **色板**：`scripts/style.json` / `style.techshare.json` / `style.zou.json` 各加
+  `"00FF00": "chart green (mandatory MATLAB curve style)"`（蓝 #0000FF / 红 #FF0000 已在色板），防 verify 越版色 WARN。
+- **验证**：三份 style.json 过 `json.load`；`test_verify_deck.py` **0 cases failed**；
+  `matlab_chart_style.m` 经 MATLAB 实测冒烟 SMOKE PASS（字体/线宽/网格/图例加粗全部落到坐标轴与图例）。
+  本轮纯规范+工具改动，未触碰任何 PPTX（渲染/verify/judge 门禁 N/A）。
+- **备份**：12 个被改文件均有 `.bak-20260926-matlab-chart-style`。
+
 ## v0.3.7 — 2026-09-23（ppt-team 技能包 review 修复 + omml_tex 增强/ADPLL 记录同轮入库）
 
 - **P1**: `skills/ppt-team/SKILL.md` 工作流 9 步扩为 12 步，补 Gate A（大纲选择）/ Gate B（迷你版风格定稿）/ Gate C（交付终审）三处人类门禁与"修复轮上限 5"（引 AGENTS.md 规则 8），与 `agents/ppt-team.md`、`commands/make-ppt.md` 对齐——入口技能此前漏载门禁，仅从技能入口进来的执行者可能跳过 Gate A/B。

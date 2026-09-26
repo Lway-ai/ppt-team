@@ -64,6 +64,7 @@
   "7E2F8E": "matlab curve 4",
   "77AC30": "matlab curve 5",
   "4DBEEE": "matlab curve 6",
+  "00FF00": "chart green (mandatory MATLAB curve style)",
   "2E75B6": "mirror blue",
   "C00000": "useful red",
   "0070C0": "formula/highlight blue",
