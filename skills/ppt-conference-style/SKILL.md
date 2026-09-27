@@ -12,6 +12,10 @@ description: IMS/RFIC 会议风格完整法典（RFIC2024 官方语料 87 deck/2
   表格/版式）见 `_learnings/RFIC2024_perdeck_profiles.md`（机读 `perdeck_profiles.json`，
   逐 deck 拼图 `perdeck_renders/`）；复刻某一份的具体参数先查此档案再动手。
 - 历史深测样本（保留作变体参照）: Tenghao Zou 28 页（Franklin 派）、RMo01B_2 25 页、Th01C_2 20 页。
+- **图内字实测（2026-09-27 二次学习）**: RMo 分会 13 deck 抽样（45 图区/31 曲线图，PyMuPDF 矢量图框内直测）——
+  图内注释 14/18pt 双峰、刻度中位 16.7、每图注释中位 3（上限 6）、图例顶部两角 62.5%；
+  详见 `_learnings/RFIC2024_infigure_text_constraints.md`。生成图/换图的图内字按此档，judge 照此验收。
+  （ADPLL 指南另行按其 `design_tokens.md` §7 页面短串口径执行，两口径互补不混用。）
 - 本文件默认值 = **语料多数派（RFIC 官方模板）**。作者差异已收敛为"允许变体"，逐条标注。
   **每个项目开工时在项目 style.json 里声明所选变体，此后不得混用。**
 
@@ -47,7 +51,7 @@ description: IMS/RFIC 会议风格完整法典（RFIC2024 官方语料 87 deck/2
 | L2 子条 | **28pt** | Times New Roman | `•` 或 `–` | 同 L1 |
 | L3 次子条 | **24pt** | Times New Roman | `•`/`–` | 同 L1 |
 | 密集页正文 | 20/22/26/30 过渡档 | Times New Roman | | |
-| 图内注释 | **16pt 主力**，14/18/20；axes≥14 | Times New Roman；密集标注可用 Times New Roman Bold | | 黑/白/红/蓝 |
+| 图内注释 | **14pt 主力 + 18pt 强调**（双峰 47%/40%，RFIC 实测 2026-09-27）；**嵌入后等效 ≥14pt 底线**；刻度/axes 14–18（中位 16.7） | Times New Roman；密集标注可用 Times New Roman Bold | | 黑/白/红/蓝 |
 | 参考文献 | 15–20pt | Times New Roman | `[n]`/`•` | 黑 |
 
 - **行距（2026-09-15 87 deck 全量实测，基线倍率双峰 1.20×/1.45× 合计 62%）**:
@@ -92,7 +96,7 @@ description: IMS/RFIC 会议风格完整法典（RFIC2024 官方语料 87 deck/2
 - **仪器截图标准画法**（逐 deck 目检实证）：截图上叠**白底黑字数值框**或黑粗体小表（RMo01A_5/RMo02B_2/
   RMo02A_2），或蓝圆角框（RMo04B_1），红/蓝游标与红色卡尺对（RMo01C_3/RTu04B_1）；关键值红字；
   手绘圈圈数据点合法（RMo01B_2）；"Educational License" 类水印是原件瑕疵，禁止模仿
-- 图例: 框内右下或图外底部横排；波形条带左侧粗体彩色信号名须与对应曲线/路径同色
+- 图例: **优先图内顶部两角空白区（实测 62.5%）**，任何位置不得压曲线；图外底部横排合法；波形条带左侧粗体彩色信号名须与对应曲线/路径同色
 
 # 五、公式规范（Cambria Math 实测 3624 span）
 

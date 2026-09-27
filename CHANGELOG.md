@@ -1,4 +1,24 @@
 # Changelog
+## 2026-09-27 — 图内字"二次学习"落档：RFIC 实测基准替代拍脑袋值（PPT TEAM 防再犯）
+
+用户以 ADPLL 指南 K03 样张（图内注释 6–8pt 等效、注释过密、图例压曲线）为由，要求抽样 RMo 分会实测
+图内注释/坐标轴字号/注释条数/图例位置真实分布，把"图内字 ≥14pt 等效"实测基准写进 PPT TEAM（主诉求），并按新规范重生成 K 图。
+
+- **新增测量**：`_learnings/infigure_sampling.py`（坐标系框候选=显式大矩形∪长直配对+框缘刻度带验证；矢量图框内直测）——
+  13 份 RMo deck / 45 图区 / 31 曲线图：**注释 14/18pt 双峰（p10=14.0）、刻度中位 16.7（p10=14.0）、
+  每图注释中位 3（上限 6）、图例顶部两角 62.5%**。机读 `_learnings/infigure_sampling_results.json`，
+  目检样张 `_learnings/infigure_sampling_renders/`，研究档案 `_learnings/RFIC2024_infigure_text_constraints.md`（含与并行会话
+  `guide/sim/rfic_font_survey.py` 页面短串口径的互补声明：会议 deck 用本档 ≥14pt 等效，ADPLL 指南按其 design_tokens §7）。
+- **法典** `skills/ppt-conference-style/SKILL.md`：§〇 补图内字实测条目（含两口径互补注记）；§三 图内注释档改
+  **14 主力+18 强调（双峰实测）+ 嵌入后等效 ≥14pt 底线 + 刻度 14–18**；§四 图例改"优先顶部两角空白区（实测 62.5%），不压曲线"。
+- **角色**：`agents/ppt-judge.md`（图内字 <14pt 等效=fail、注释 >6 条=fail）、`agents/ppt-consolidator.md`（处方核对换算律）、
+  `agents/ppt-builder.md`（换算律：MATLAB 字号=目标等效÷嵌入缩放 s）及 workbuddy 双适配器、trae 文档同步。
+- **ADPLL K 图**：本会话按 design_tokens §7 完成四脚本样式重写（刻度/注释/图例 20pt、轴题 22–24pt、Arial/微软雅黑加粗、
+  线宽按缩放反推、数据与校验输出逐项不变）并跑通；随后**并行会话接管迭代**（16:00 加画布参数 v2R11、16:02 重跑 PNG）——
+  按并行纪律本会话停写 ADPLL 文件，deck 换图与布局收敛（标题超宽/图例压字/右缘裁切仍待修）移交并行会话，
+  问题清单已报用户。改前备份：本仓库 7 文件 `.bak-20260927-infigure-pre`；ADPLL 侧 `sim_K0*.m`/`K0*.png`/deck
+  `.bak-20260927-infigure-pre`/`.bak-Kregen-pre`（cp 于并行会话 §7 成稿后，仅含其版）。
+
 ## 2026-09-26 — 曲线图强制 MATLAB 风格入库（用户指令，最高优先级）
 
 用户以其 S 参数绘图脚本为准，指定 PPT Team 全流水线一切数据曲线图（生成/重生成）强制该绘图风格，覆盖语料默认。

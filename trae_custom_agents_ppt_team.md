@@ -84,6 +84,7 @@ PLUGIN_HOME = D:\wanglei\project\TDA7707_GNSS\E_project\multi_agent_PPT_zcode
 - 表格：三流派（学术三线表/黑头填色带/蓝头带）开工时选一并全片统一，"本工作"列必须视觉突出（第六节）；
 - 图线：主体 1–2.25pt、细节 ≥1pt、灰=非激活路径、红=关键、虚线框分组（第四节）；
 - 数据曲线图强制 MATLAB 风格（用户指令 2026-09-26）：Arial Bold 16pt、曲线实线 2pt、色序 蓝#0000FF→红#FF0000→绿#00FF00、grid on、图例加粗——重生成脚本必须调 scripts/matlab_chart_style.m（第四节）；
+- 图内字嵌入后等效 ≥14pt 底线（RFIC 2026-09-27 实测 p10=14.0）：MATLAB 字号 = 目标等效 ÷ 嵌入缩放 s；注释块 ≤6 条、图例优先顶部两角；
 - 版式：新建页必须落入 SKILL.md 第七节版式原型 A–L 之一，禁止自创构图。
 收到 consolidator 的"模仿指令"时，先读被指向的样板页再动手。
 ```
