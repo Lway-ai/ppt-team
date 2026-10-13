@@ -24,6 +24,7 @@ import re
 import struct
 import sys
 import zipfile
+import zlib
 import xml.etree.ElementTree as ET
 from xml.etree.ElementTree import ParseError
 
@@ -88,6 +89,132 @@ def png_size(d):
         w, h = struct.unpack('>II', d[16:24])
         return w, h
     return None
+
+
+def png_ink_band(d, threshold=245):
+    """Return the visible-ink row count of a simple 8-bit RGB/RGBA PNG.
+
+    Q2 editable formulas are carried in mc:Choice, while the corresponding
+    mc:Fallback image is used by non-OMML consumers.  PowerPoint can flatten
+    fractions and matrices when it rewrites that image.  The regenerated
+    fallbacks are ordinary non-interlaced RGB/RGBA PNGs, so inspect their
+    pixels here without adding a non-standard-library dependency.
+    """
+    if len(d) < 33 or d[:8] != b'\x89PNG\r\n\x1a\n':
+        return None
+    pos, chunks = 8, []
+    width = height = bit_depth = color_type = interlace = None
+    palette, transparency = [], []
+    while pos + 8 <= len(d):
+        n = struct.unpack('>I', d[pos:pos + 4])[0]
+        typ = d[pos + 4:pos + 8]
+        data = d[pos + 8:pos + 8 + n]
+        pos += 12 + n
+        if typ == b'IHDR':
+            width, height, bit_depth, color_type, _comp, _filter, interlace = struct.unpack('>IIBBBBB', data)
+        elif typ == b'IDAT':
+            chunks.append(data)
+        elif typ == b'PLTE':
+            palette = [tuple(data[i:i + 3]) for i in range(0, len(data), 3)]
+        elif typ == b'tRNS':
+            transparency = list(data)
+        elif typ == b'IEND':
+            break
+    if bit_depth != 8 or interlace != 0 or color_type not in (2, 3, 6) or not width or not height:
+        return None
+    bpp = 4 if color_type == 6 else (3 if color_type == 2 else 1)
+    raw = zlib.decompress(b''.join(chunks))
+    stride = width * bpp
+    if len(raw) != height * (stride + 1):
+        return None
+    prev = bytearray(stride)
+    ink_rows = 0
+    at = 0
+    for _row in range(height):
+        filt = raw[at]
+        at += 1
+        cur = bytearray(raw[at:at + stride])
+        at += stride
+        for i in range(stride):
+            left = cur[i - bpp] if i >= bpp else 0
+            up = prev[i]
+            ul = prev[i - bpp] if i >= bpp else 0
+            if filt == 1:
+                cur[i] = (cur[i] + left) & 255
+            elif filt == 2:
+                cur[i] = (cur[i] + up) & 255
+            elif filt == 3:
+                cur[i] = (cur[i] + ((left + up) >> 1)) & 255
+            elif filt == 4:
+                p = left + up - ul
+                pa, pb, pc = abs(p - left), abs(p - up), abs(p - ul)
+                pr = left if pa <= pb and pa <= pc else (up if pb <= pc else ul)
+                cur[i] = (cur[i] + pr) & 255
+            elif filt != 0:
+                return None
+        visible = False
+        for x in range(0, stride, bpp):
+            if color_type == 3:
+                ci = cur[x]
+                if ci >= len(palette):
+                    return None
+                r, g, b = palette[ci]
+                alpha = transparency[ci] if ci < len(transparency) else 255
+                r = (r * alpha + 255 * (255 - alpha)) // 255
+                g = (g * alpha + 255 * (255 - alpha)) // 255
+                b = (b * alpha + 255 * (255 - alpha)) // 255
+            else:
+                r, g, b = cur[x], cur[x + 1], cur[x + 2]
+            if color_type == 6:
+                alpha = cur[x + 3]
+                r = (r * alpha + 255 * (255 - alpha)) // 255
+                g = (g * alpha + 255 * (255 - alpha)) // 255
+                b = (b * alpha + 255 * (255 - alpha)) // 255
+            if (r * 299 + g * 587 + b * 114) // 1000 < threshold:
+                visible = True
+                break
+        if visible:
+            ink_rows += 1
+        prev = cur
+    return ink_rows
+
+
+def q2_fallback_ink_check(root, rels, z, slide, add):
+    """Fail a Q2 structural-formula fallback that has been flattened by COM."""
+    mc = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
+    for ac in root.iter(q(mc, 'AlternateContent')):
+        choice = next((x for x in ac if x.tag == q(mc, 'Choice')), None)
+        fallback = next((x for x in ac if x.tag == q(mc, 'Fallback')), None)
+        if choice is None or fallback is None:
+            continue
+        structural = bool(choice.findall('.//' + q(M, 'f')) or choice.findall('.//' + q(M, 'd')))
+        if not structural:
+            continue
+        for sp in fallback.iter(q(P, 'sp')):
+            nm = sp.find('.//' + q(P, 'cNvPr'))
+            name = nm.get('name', '') if nm is not None else ''
+            if not name.startswith('EquationQ2C_'):
+                continue
+            blip = sp.find('.//' + q(A, 'blip'))
+            rid = blip.get(q(R, 'embed')) if blip is not None else None
+            if not rid or rid not in rels:
+                add(slide, 'q2_fallback_ink', 'FAIL', '结构公式备用图[%s]缺少图片关系' % name)
+                continue
+            try:
+                blob = z.read(rels[rid])
+            except KeyError:
+                add(slide, 'q2_fallback_ink', 'FAIL', '结构公式备用图[%s]图片不存在' % name)
+                continue
+            dims = png_size(blob)
+            band = png_ink_band(blob)
+            if not dims or band is None:
+                add(slide, 'q2_fallback_ink', 'FAIL', '结构公式备用图[%s]不是可检查的 8-bit RGB/RGBA PNG' % name)
+            elif band < max(40, int(dims[1] * 0.43)):
+                add(slide, 'q2_fallback_ink', 'FAIL',
+                    '结构公式备用图[%s]墨迹仅 %d/%d px，疑似分式/矩阵被压平成单行' % (name, band, dims[1]))
+            else:
+                add(slide, 'q2_fallback_ink', 'INFO',
+                    '结构公式备用图[%s]墨迹 %d/%d px，保留二维结构' % (name, band, dims[1]))
 
 
 def jpg_size(d):
@@ -487,6 +614,10 @@ def main():
 
         if math_zones:
             add(idx, 'formula_editable', 'INFO', '检测到 %d 个 OMML 数学区(可编辑公式)' % math_zones)
+
+        # Q2 的 mc:Fallback 只服务于不支持 OMML 的读取器；但它也必须保留
+        # 分式、矩阵等二维结构，不能在 PowerPoint 保存后退化为一行纯文本图。
+        q2_fallback_ink_check(root, rels, z, idx, add)
 
         # ---- 形状相交检测（递归含组合形状，白名单豁免）----
         recs = [r for r in collect_shapes(tree)
