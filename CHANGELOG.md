@@ -1,4 +1,46 @@
 # Changelog
+## 2026-09-27 — 图内字"二次学习"落档：RFIC 实测基准替代拍脑袋值（PPT TEAM 防再犯）
+
+用户以 ADPLL 指南 K03 样张（图内注释 6–8pt 等效、注释过密、图例压曲线）为由，要求抽样 RMo 分会实测
+图内注释/坐标轴字号/注释条数/图例位置真实分布，把"图内字 ≥14pt 等效"实测基准写进 PPT TEAM（主诉求），并按新规范重生成 K 图。
+
+- **新增测量**：`_learnings/infigure_sampling.py`（坐标系框候选=显式大矩形∪长直配对+框缘刻度带验证；矢量图框内直测）——
+  13 份 RMo deck / 45 图区 / 31 曲线图：**注释 14/18pt 双峰（p10=14.0）、刻度中位 16.7（p10=14.0）、
+  每图注释中位 3（上限 6）、图例顶部两角 62.5%**。机读 `_learnings/infigure_sampling_results.json`，
+  目检样张 `_learnings/infigure_sampling_renders/`，研究档案 `_learnings/RFIC2024_infigure_text_constraints.md`（含与并行会话
+  `guide/sim/rfic_font_survey.py` 页面短串口径的互补声明：会议 deck 用本档 ≥14pt 等效，ADPLL 指南按其 design_tokens §7）。
+- **法典** `skills/ppt-conference-style/SKILL.md`：§〇 补图内字实测条目（含两口径互补注记）；§三 图内注释档改
+  **14 主力+18 强调（双峰实测）+ 嵌入后等效 ≥14pt 底线 + 刻度 14–18**；§四 图例改"优先顶部两角空白区（实测 62.5%），不压曲线"。
+- **角色**：`agents/ppt-judge.md`（图内字 <14pt 等效=fail、注释 >6 条=fail）、`agents/ppt-consolidator.md`（处方核对换算律）、
+  `agents/ppt-builder.md`（换算律：MATLAB 字号=目标等效÷嵌入缩放 s）及 workbuddy 双适配器、trae 文档同步。
+- **ADPLL K 图**：本会话按 design_tokens §7 完成四脚本样式重写（刻度/注释/图例 20pt、轴题 22–24pt、Arial/微软雅黑加粗、
+  线宽按缩放反推、数据与校验输出逐项不变）并跑通；随后**并行会话接管迭代**（16:00 加画布参数 v2R11、16:02 重跑 PNG）——
+  按并行纪律本会话停写 ADPLL 文件，deck 换图与布局收敛（标题超宽/图例压字/右缘裁切仍待修）移交并行会话，
+  问题清单已报用户。改前备份：本仓库 7 文件 `.bak-20260927-infigure-pre`；ADPLL 侧 `sim_K0*.m`/`K0*.png`/deck
+  `.bak-20260927-infigure-pre`/`.bak-Kregen-pre`（cp 于并行会话 §7 成稿后，仅含其版）。
+
+## 2026-09-26 — 曲线图强制 MATLAB 风格入库（用户指令，最高优先级）
+
+用户以其 S 参数绘图脚本为准，指定 PPT Team 全流水线一切数据曲线图（生成/重生成）强制该绘图风格，覆盖语料默认。
+
+- **法典** `skills/ppt-conference-style/SKILL.md` §四：原"曲线图: MATLAB 默认色序 1.5pt"行替换为**曲线图强制风格**块——
+  Arial Bold 16pt（xlabel/ylabel/title/legend/刻度全档同规格）、曲线**实线 2pt**、色序固定
+  **蓝 #0000FF → 红 #FF0000 → 绿 #00FF00**（≥4 条序列循环回蓝并加 marker 区分）、**grid on**、
+  坐标轴框线 1.5、图例加粗；统一经 `scripts/matlab_chart_style.m` 落参。
+  语料默认色序（#0072BD…）与"点线=sim"降级为语料事实保留，**生成图禁用**；原理图/框图颜色语义不受影响。
+- **新增** `scripts/matlab_chart_style.m`：唯一落参函数（`st = matlab_chart_style()` 取常量 / `matlab_chart_style(gca)` 应用坐标轴），
+  regen 脚本禁止散装手写字体/线宽/色序。
+- **角色同步**：`agents/ppt-builder.md`（逐元素规范加曲线图强制条）、`agents/ppt-judge.md`（风格符合度加四项硬检查，缺任一项=fail，且删去"点线=sim"旧语义）、
+  `agents/ppt-consolidator.md`（重生成处方必须核对强制风格并指明调 matlab_chart_style）、`agents/ppt-team.md`（编排者图内重生成流程加套强制风格）。
+- **适配器/入口同步**：`adapters/workbuddy/agents/ppt-builder.md`、`adapters/workbuddy/agents/ppt-judge.md`、
+  `trae_custom_agents_ppt_team.md`（builder/judge 两处）、`skills/ppt-team/SKILL.md` 工作流第 5 步（profile 无关，曲线图一律强制风格）。
+- **色板**：`scripts/style.json` / `style.techshare.json` / `style.zou.json` 各加
+  `"00FF00": "chart green (mandatory MATLAB curve style)"`（蓝 #0000FF / 红 #FF0000 已在色板），防 verify 越版色 WARN。
+- **验证**：三份 style.json 过 `json.load`；`test_verify_deck.py` **0 cases failed**；
+  `matlab_chart_style.m` 经 MATLAB 实测冒烟 SMOKE PASS（字体/线宽/网格/图例加粗全部落到坐标轴与图例）。
+  本轮纯规范+工具改动，未触碰任何 PPTX（渲染/verify/judge 门禁 N/A）。
+- **备份**：12 个被改文件均有 `.bak-20260926-matlab-chart-style`。
+
 ## v0.3.7 — 2026-09-23（ppt-team 技能包 review 修复 + omml_tex 增强/ADPLL 记录同轮入库）
 
 - **P1**: `skills/ppt-team/SKILL.md` 工作流 9 步扩为 12 步，补 Gate A（大纲选择）/ Gate B（迷你版风格定稿）/ Gate C（交付终审）三处人类门禁与"修复轮上限 5"（引 AGENTS.md 规则 8），与 `agents/ppt-team.md`、`commands/make-ppt.md` 对齐——入口技能此前漏载门禁，仅从技能入口进来的执行者可能跳过 Gate A/B。

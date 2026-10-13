@@ -103,7 +103,8 @@ TOKEN_RE = re.compile(r"""
     \\\\ |
     \\[A-Za-z]+ | \\[,;:! ] | \\[{}] |
     [_^] | [{}\[\]&()] |
-    [^\s_^{}\\&()\[\]]+ |
+    [=+] |
+    [^\s_^{}\\&()\[\]+=]+ |
     \s+
 """, re.X)
 
@@ -253,6 +254,14 @@ class Parser:
         return ''
 
     def _script(self, which):
+        t = self.peek()
+        if t is not None and t.kind == 'chr' and len(t.val) > 1:
+            # TeX 语义：无花括号的上/下标只取一个字符 token（x_1e 是 x_1 · e，
+            # 不是 x_{1e}）；剩余字符推回 token 流。
+            self.i += 1
+            if len(t.val) > 1:
+                self.toks.insert(self.i, Tok('chr', t.val[1:]))
+            return ('script', which, [('sym', t.val[0])])
         return ('script', which, self.group())
 
     def _matrix(self):
