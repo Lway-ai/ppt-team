@@ -684,7 +684,7 @@ def main():
                     % (ft.strip(), idx - 1))
 
     if len(plain_latin_seen) > 1:
-        add(0, 'font_rules', 'WARN',
+        add(0, 'font_rules', 'FAIL',
             '全片正文西文字体多于一种: %s — 违反"全片正文西文只能一种"(SKILL.md 第三节)'
             % sorted(plain_latin_seen))
 

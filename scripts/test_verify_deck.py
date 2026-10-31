@@ -142,12 +142,12 @@ def make_fixture_style(tmpdir):
 FIXTURE_STYLE = None
 
 
-def run_verify(path, tmpdir, tag):
+def run_verify(path, tmpdir, tag, style=None):
     global FIXTURE_STYLE
     if FIXTURE_STYLE is None:
         FIXTURE_STYLE = make_fixture_style(tempfile.gettempdir())
     out_json = os.path.join(tmpdir, tag + '.json')
-    p = subprocess.run([sys.executable, VERIFY, path, '--style', FIXTURE_STYLE, '--json', out_json],
+    p = subprocess.run([sys.executable, VERIFY, path, '--style', style or FIXTURE_STYLE, '--json', out_json],
                        capture_output=True, text=True, encoding='utf-8', errors='replace')
     data = json.load(open(out_json, encoding='utf-8')) if os.path.exists(out_json) else []
     return p.returncode, data
@@ -325,6 +325,25 @@ def main():
     rc, d = run_verify(p14, tmpdir, 'c14')
     case('C14 off-tier size WARN', rc == 0 and findings(d, 'WARN', 'font_tier'),
          findings(d, 'WARN'))
+
+    # Individually allowed families must still fail when mixed across slides.
+    mixed_style = json.load(open(FIXTURE_STYLE, encoding='utf-8'))
+    mixed_style['font_rules']['allowed_latin_plain'] = ['Calibri', 'Arial', 'Times New Roman']
+    style_path = os.path.join(tmpdir, 'mixed_style.json')
+    with open(style_path, 'w', encoding='utf-8') as f:
+        json.dump(mixed_style, f)
+    mixed = os.path.join(tmpdir, 'mixed_fonts.pptx')
+    build_pptx(mixed, [sp('First', 100, 100, 400, 60, 'first', latin='Calibri'),
+                       sp('Second', 100, 100, 400, 60, 'second', latin='Arial')])
+    rc, d = run_verify(mixed, tmpdir, 'mixed_fonts', style=style_path)
+    case('C15 mixed allowed families across slides FAIL', rc == 2 and
+         any('全片正文西文字体多于一种' in m for m in findings(d, 'FAIL', 'font_rules')),
+         findings(d, 'FAIL'))
+    build_pptx(mixed, [sp('First', 100, 100, 400, 60, 'first', latin='Times New Roman'),
+                       sp('Second', 100, 100, 400, 60, 'second', latin='TimesNewRomanPSMT')])
+    rc, d = run_verify(mixed, tmpdir, 'font_aliases', style=style_path)
+    case('C16 same family aliases PASS', rc == 0 and not findings(d, 'FAIL', 'font_rules'),
+         findings(d, 'FAIL'))
 
     print('\n== %d cases failed ==' % len(FAILS))
     for f in FAILS:

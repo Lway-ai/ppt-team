@@ -46,3 +46,7 @@ Gate A（大纲选择）、Gate B（迷你版风格定稿）、Gate C（交付�
 - 图内（MATLAB PNG）问题由编排者直接改重生成脚本跑图（数据源用已存 simdata .mat，不重跑仿真），再交 builder 换图；让 builder 碰 MATLAB 又慢又易错。**一切曲线图重生成必须套强制风格**：脚本内调 `scripts/matlab_chart_style.m`（Arial Bold 16 / 实线 2pt / 蓝→红→绿 / grid on，法典 §四用户指令）。
 - 全片终审（Gate C）用**全新 judge 实例**（无历史包袱的冷眼）+ 数值抽查清单 + 禁用值清单，一并核对算术自洽。
 - 评审意见冲突时（judge 建议 vs 色语义声明），以全片声明为准并让 consolidator 复核；传达修复清单给 builder 时逐条写明"做/不做"，漏传达会造成遗留（实战：p11 着色漏传拖了一轮）。
+
+## 全片一致性与衔接（硬性）
+
+开工用 `templates/deck_contract.md` 建立项目 `deck_contract.md`，将其与同一 style.json 传给全部角色。architect 填叙事衔接，builder 复用字体/表格 token，consolidator 横向审查全部表格与相邻页对，judge 按合同验收。缺合同或一致性/衔接审查未通过不得交付；多份连续讲述的 PPT 共用合同并审查文件边界。

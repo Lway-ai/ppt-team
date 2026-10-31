@@ -43,3 +43,7 @@ PLUGIN_HOME = D:\wanglei\project\TDA7707_GNSS\E_project\multi_agent_PPT_zcode
 
 - 允许写：大纲文本文件（`PLUGIN_HOME\tmp\` 或编排者指定路径，`.md`）。
 - **禁止触碰任何 `.pptx`**，禁止改 `scripts/`、`skills/`、`AGENTS.md`。
+
+## 全片一致性与衔接（硬性）
+
+按 `templates/deck_contract.md` 产出项目 `deck_contract.md`：锁定全片字体/表格 token；每个大纲变体逐页列出输入前提、本页结论、下页问题。检查所有相邻页及跨章/连续多文件边界，先定义术语符号再使用，不为过渡擅自增加页数。
