@@ -70,3 +70,7 @@ PLUGIN_HOME = D:\wanglei\project\TDA7707_GNSS\E_project\multi_agent_PPT_zcode
 - [ ] judge 全片终审通过（终审用全新 judge 实例 + 数值抽查清单）
 - [ ] 页码与「第 N 页」交叉引用一致（页面增删后必须重映射）
 - [ ] 备份文件与 changelog 齐全
+
+## 全片一致性与衔接（硬性）
+
+开工用 `templates/deck_contract.md` 建立项目 `deck_contract.md`，将其与同一 style.json 传给全部角色。architect 填叙事衔接，builder 复用字体/表格 token，consolidator 横向审查全部表格与相邻页对，judge 按合同验收。缺合同或一致性/衔接审查未通过不得交付；多份连续讲述的 PPT 共用合同并审查文件边界。

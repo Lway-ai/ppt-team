@@ -66,3 +66,7 @@ When the user asks for a review, preserve the current PPTX and project files.
 Inspect the current disk state, render or read the named artifact, and report
 verified facts separately from inferred or unverified claims. Do not silently
 repair the deck during a review-only request.
+
+## 全片一致性与衔接（硬性）
+
+开工用 `templates/deck_contract.md` 建立项目 `deck_contract.md`，将其与同一 style.json 传给全部角色。architect 填叙事衔接，builder 复用字体/表格 token，consolidator 横向审查全部表格与相邻页对，judge 按合同验收。缺合同或一致性/衔接审查未通过不得交付；多份连续讲述的 PPT 共用合同并审查文件边界。 增量评审加载邻页上下文，终审覆盖全部页对。详见风格法典第十三节。

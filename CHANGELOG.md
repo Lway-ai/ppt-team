@@ -467,3 +467,12 @@ enders`。
   读文件时路径变成页标题文本；修法为局部变量改名（`$cur`），并丢弃未保存的 COM 会话从头重跑（磁盘文件全程未脏）。
 - **产物**: `renders_r3/`（23 页首版）、`renders_r3b/`（r3 修复后）、`build_r2_insert.ps1`、`build_r3_fix.ps1`、
   `judge_report_r2.json`、`data_provenance_A.md` 新增 #39–#42 行。
+
+## 2026-10-31 — 全片字体/表格一致性与叙事衔接
+
+- 新增 deck_contract 模板：角色字体、表格 token/样板页、例外和逐页/跨文件衔接表。
+- 同步主角色、WorkBuddy 适配角色和 Codex/Trae/WorkBuddy 入口的构建与审查要求。
+- 全片普通西文字体混用由 WARN 升级为 FAIL；视觉一致性与叙事语义仍由 consolidator/judge 验收。
+- 本轮修改插件规则与验证器，未生成或修改 PPTX。
+
+- 验证：verify_deck 回归 19 项、OMML 回归 23 项通过；git diff --check 通过。Codex 与 WorkBuddy 用户入口已同步。

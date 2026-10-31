@@ -113,3 +113,7 @@ python scripts/sync_user_scope.py --check --only workbuddy   # 漂移检测
 | Codex | 技能适配层，由主代理顺序调度角色 | `.codex-plugin/plugin.json` + `skills/ppt-team/SKILL.md` |
 | Trae Work | 自定义智能体面板（需手工粘贴提示词） | `trae_custom_agents_ppt_team.md` |
 | **WorkBuddy** | **自定义子代理磁盘文件 + 工具白名单** | `~\.workbuddy\agents\*.md` |
+
+## 全片一致性与衔接（硬性）
+
+开工用 `templates/deck_contract.md` 建立项目 `deck_contract.md`，将其与同一 style.json 传给全部角色。architect 填叙事衔接，builder 复用字体/表格 token，consolidator 横向审查全部表格与相邻页对，judge 按合同验收。缺合同或一致性/衔接审查未通过不得交付；多份连续讲述的 PPT 共用合同并审查文件边界。 增量评审加载邻页上下文，终审覆盖全部页对。详见风格法典第十三节。
