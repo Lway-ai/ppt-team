@@ -50,3 +50,13 @@ Gate A（大纲选择）、Gate B（迷你版风格定稿）、Gate C（交付�
 ## 全片一致性与衔接（硬性）
 
 开工用 `templates/deck_contract.md` 建立项目 `deck_contract.md`，将其与同一 style.json 传给全部角色。architect 填叙事衔接，builder 复用字体/表格 token，consolidator 横向审查全部表格与相邻页对，judge 按合同验收。缺合同或一致性/衔接审查未通过不得交付；多份连续讲述的 PPT 共用合同并审查文件边界。
+
+## 技术写作口吻
+
+遵循 `skills/ppt-conference-style/SKILL.md` 第十四节：PPT 标题、正文、图注、总结及备注使用严谨、客观、简洁的书面技术语言；避免口语、AI 模板化套话和无依据的强化断言，保留来源、比较条件与不确定性。
+
+编排时向全部角色传递该要求；文字审查与布局审查一并留痕，verify_deck 不证明文风合格。
+
+## 字重一致性
+
+执行风格法典第十五节的字重角色表：标题、表头、关键结论加粗；普通正文、说明、图注、表体不加粗；曲线图与数学公式分别遵守专属规则。在 deck_contract 中逐角色明确 Bold=True/False，同角色跨页及中西文 run 一致。builder 显式赋值，consolidator 跨页核对，judge 将未登记的字重漂移判 fail；verify_deck 不代验此项。
